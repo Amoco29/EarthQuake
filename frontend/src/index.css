@@ -115,5 +115,10 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .bulle-felix p { margin: 4px 0; }
 .bulle-felix::after { content: ''; position: absolute; left: var(--queue); bottom: -14px; width: 0; height: 0; border: 9px solid transparent; border-top: 12px solid #2b2b2b; transform: translateX(-50%); }
 
-/* Musique : bouton toujours accessible, en haut au centre (entre le titre et le budget) */
-.bouton-musique { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
+/* Réglages : bouton toujours accessible, en haut au centre (entre le titre et le budget) */
+.bouton-reglages { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
+.reglages { min-width: 260px; }
+.reglages::backdrop { background: rgba(0, 0, 0, 0.45); }
+.reglages h2 { margin: 0 0 12px; }
+.reglages p { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 0 0 16px; }
+.reglages form { text-align: right; }

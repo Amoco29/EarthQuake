@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { demarrerMusique, volumeFondu } from './musique.js'
+import Reglages from './Reglages.jsx'
 import reglages from './reglages.json'
 
 const { fichier, volumeEcranTitre, volumeEnJeu, fonduSecondes } = reglages.musique
 
-/** Musique en boucle pendant tout le jeu, plus basse hors de l'écran titre, avec un bouton pour la couper. */
+/** Musique en boucle pendant tout le jeu, plus basse hors de l'écran titre, coupée depuis les réglages. */
 export default function Musique({ surTitre }) {
   const [audio] = useState(() => {
     const a = new Audio(`/sons/${fichier}`)
@@ -39,9 +40,5 @@ export default function Musique({ surTitre }) {
     return () => clearInterval(minuterie)
   }, [audio, surTitre])
 
-  return (
-    <button className="bouton-musique" onClick={() => (audio.paused ? audio.play().catch(() => {}) : audio.pause())}>
-      {enMarche ? '🔊 Couper la musique' : '🔇 Activer la musique'}
-    </button>
-  )
+  return <Reglages enMarche={enMarche} onBasculer={() => (audio.paused ? audio.play().catch(() => {}) : audio.pause())} />
 }
