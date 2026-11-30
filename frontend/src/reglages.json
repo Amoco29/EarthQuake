@@ -11,7 +11,7 @@
   "musique": {
     "fichier": "musique.wav",
     "volumeEcranTitre": 0.6,
-    "volumeEnJeu": 0.25,
+    "volumeEnJeu": 0.15,
     "fonduSecondes": 1.5
   }
 }
