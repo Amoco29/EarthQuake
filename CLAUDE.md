@@ -1,7 +1,7 @@
 # EarthQuake Faker (Feinteur de Séisme)
 
 Jeu navigateur de réflexion et de construction inspiré de Poly Bridge : le joueur (Félix Fixe Junior) construit des structures qui doivent résister à un séisme.
-Specs complètes : `docs/IHM.md` (à lire avant toute tâche de conception).
+Specs initiales : `docs/IHM.md` (à lire avant toute tâche de conception). En cas d'écart (ex : panneau à gauche et police Pokémon dans les specs, étagère en bas et police système dans le jeu), ce fichier fait foi.
 Équipe : Ilann, Waed. Projet universitaire (UBO).
 
 ## Stack
@@ -15,10 +15,11 @@ Specs complètes : `docs/IHM.md` (à lire avant toute tâche de conception).
 - Chaque niveau impose un budget maximum et une hauteur minimale à atteindre.
 - Zone de construction : largeur fixe 5 m (X de 0 à 5), hauteur 10 à 15 m selon le niveau (Y de 0 au sol).
 - Les nœuds sont fixes et prédéfinis (pas de placement libre). Certains sont des ancrages au sol (`estAncrageSol`).
-- Le joueur relie des nœuds avec des liens (barres) choisis dans un panneau de matériaux (bois, béton, acier, amortisseur) en glisser-déposer.
+- Le joueur relie des nœuds avec des liens (barres) choisis dans un panneau de matériaux (bois, béton, acier, amortisseur) en glisser-déposer : la pièce tenue, de taille fixe, s'aimante sur deux nœuds voisins (la position du pointeur départage les diagonales d'un carré). La poser sur une paire déjà reliée change le matériau ; un clic sur un lien l'enlève. Le panneau ne montre que les matériaux autorisés.
 - Le séisme est simulé quand budget et hauteur sont respectés. Un lien dont le stress dépasse sa résistance casse et le niveau est perdu.
 - Les niveaux et leurs nœuds sont chargés depuis `backend/src/main/resources/niveaux.json` au démarrage et persistés dans H2.
 - Chaque niveau doit avoir au moins une solution gagnante (voir Tests).
+- 8 niveaux : le tutoriel (id et numéro 0) et les niveaux 1 à 7. Le tutoriel et le niveau 1 sont ouverts dès le départ, chaque autre niveau s'ouvre quand le précédent est réussi (`progression.js`). Progression et scores restent en mémoire ; le tutoriel n'a pas de score.
 - Les nœuds sont sur une grille de 2,5 m (X ∈ {0 ; 2,5 ; 5}, pas vertical 2,5 m). Un lien ne relie que des nœuds voisins : longueur ≤ pas × √2 ≈ 3,54 m (`STR-005`), sans passer sur un autre nœud (`STR-006`).
 - Chaque matériau a une longueur maximale par lien (`longueurMax` dans `materiaux.json` : bois et acier 3,54 m, béton et amortisseur 2,5 m, donc pas de diagonale en béton) : `MAT-003`.
 - Une structure instable (un carré sans diagonale se déforme) s'effondre ; seule la partie instable tombe, le reste garde ses vrais taux de stress. La hauteur compte avec les seuls liens intacts reliés au sol.
@@ -54,6 +55,9 @@ Specs complètes : `docs/IHM.md` (à lire avant toute tâche de conception).
 - Aide au glisser : anneau vert sur les nœuds où la pièce tenue peut se poser (`noeudsCompatibles`). Annulation par bouton et Ctrl+Z.
 - Rupture : le lien cassé se coupe en deux, les moitiés tombent puis disparaissent en fondu. À l'échec, le point de rupture du premier lien cassé est entouré d'un cercle rouge qui pulse. Résultat : boîte de dialogue de 2 lignes (ce qui s'est passé + un conseil), solidité en 1 à 3 étoiles (seuils 40 et 70) à la victoire, boutons Réessayer / Niveau suivant.
 - Les coordonnées métriques du backend sont converties en pixels côté front uniquement.
+- Tutoriel (niveau 0) : étapes et fonction pure `avancer` dans `tutoriel.js`, déclenchées par les événements de `EcranNiveau`. `Tutoriel.jsx` s'affiche dans la bulle de Félix (`role=status`, boutons Suivant / Passer) et l'élément visé (`data-tuto`) est mis en valeur. Proposé au premier affichage de la carte ; bouton « Revoir le tutoriel » sur la carte et au niveau 0.
+- Conseils d'échec et textes du résultat : `bilan.js`.
+- `construction.js` reprend des règles du backend (longueurs, coût, hauteur) pour le retour immédiat ; le backend revalide tout et fait foi.
 
 ## Décisions de conception (validées par Ilann)
 
@@ -69,24 +73,19 @@ Toute nouvelle décision de ce type : proposer un choix, attendre la validation 
 
 - Java : packages par fonctionnalité (`niveau`, `structure`, `materiau`, `simulation`, `erreur`). Noms de classes et méthodes en français comme dans l'UML (`Niveau`, `Noeud`, `Lien`, `MoteurSismique`).
 - Pas de logique métier dans les contrôleurs : contrôleur, service, moteur.
-- React : composants fonctionnels et hooks. Pas de `localStorage` pour l'état du jeu, pas de nouvelle dépendance sans demander.
+- React : composants fonctionnels et hooks. Pas de `localStorage` pour l'état du jeu, pas de nouvelle dépendance sans demander. La logique va dans des fonctions pures testées avec Vitest ; canvas et composants restent minces.
 - Code et commentaires : noms en français pour le domaine métier, anglais accepté pour le technique. Commentaires courts, seulement quand le pourquoi n'est pas évident.
 
 ## Tests
 
 - Chaque règle du moteur sismique a un test JUnit (structure vide, ancrage manquant, budget dépassé, lien trop long, lien sur un nœud, longueur max du matériau, rupture, succès).
-- Chaque niveau de `niveaux.json` a une solution de référence (`backend/src/test/resources/solutions-reference.json`) qui doit gagner sous le budget dans un test automatique (`SolutionsReferenceTests`).
+- Chaque niveau de `niveaux.json` a une solution de référence (`backend/src/test/resources/solutions-reference.json`) qui doit gagner sous le budget dans un test automatique (`SolutionsReferenceTests`). Seul le tutoriel est dispensé de l'exigence d'une solution « assez serrée ».
 - Lancer les tests avant chaque commit.
 
 ## Workflow
 
-- Les 5 jalons ci-dessous sont terminés. Pour toute évolution : proposer un plan d'abord, attendre l'accord, puis coder. Historique des jalons :
-  1. Backend : `niveaux.json`, H2, `GET /api/niveaux/{id}`, gestion d'erreurs
-  2. Moteur sismique et ses tests, sans front
-  3. Front : rendu des nœuds et des liens, glisser-déposer
-  4. `POST /simuler` et animation du séisme
-  5. Carte du monde et enchaînement des niveaux
-- Pour chaque jalon : proposer un plan d'abord, attendre mon accord, puis coder.
+- État au 30/11/2026 : les 5 jalons initiaux (backend et niveaux, moteur sismique, construction, simulation, carte), le tutoriel, Docker et la refonte visuelle (décor, HUD, étagère, Félix, sons) sont terminés. La prochaine étape n'est pas encore définie.
+- Pour toute évolution : proposer un plan d'abord, attendre l'accord d'Ilann, puis coder.
 - Un commit par étape cohérente, message en français à l'impératif (ex : `Ajouter le chargement de niveaux.json`).
 - Rester dans le périmètre de la tâche demandée. Signaler les problèmes repérés ailleurs sans les corriger.
 - Ilann est étudiant en informatique et veut comprendre le code : expliquer brièvement les choix non évidents.
@@ -96,3 +95,4 @@ Toute nouvelle décision de ce type : proposer un choix, attendre la validation 
 - Backend : `cd backend && ./mvnw spring-boot:run` / `./mvnw test` (relancer le serveur après une mise à jour : un ancien processus sur le port 8080 ne connaît pas les nouvelles routes)
 - Frontend : `cd frontend && npm install && npm run dev` (Node 18+ ; tests `npm test`, lint `npm run lint`)
 - Console H2 : `http://localhost:8080/h2-console`
+- Docker : `docker compose up --build`, jeu sur `http://localhost:3000`, API sur `http://localhost:8080`
