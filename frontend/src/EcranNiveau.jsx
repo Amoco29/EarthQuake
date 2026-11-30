@@ -15,7 +15,7 @@ import Tutoriel from './Tutoriel.jsx'
 import { avancer, estTermine, etapesTuto, etatInitial } from './tutoriel.js'
 import { useTaille } from './useTaille.js'
 
-export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVictoire, onChoisirNiveau }) {
+export default function EcranNiveau({ id, materiaux, affichage, suivantId, onRetour, onVictoire, onChoisirNiveau }) {
   const [niveau, setNiveau] = useState(null)
   const [erreur, setErreur] = useState(null)
   const [liens, setLiens] = useState([])
@@ -163,6 +163,7 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
             surlignes={surlignes}
             etatFelix={etatFelix}
             carre={carre}
+            affichage={affichage}
             onLien={(a, b, materiauId) => {
               setAvertissement(null)
               evenement('lienPose')

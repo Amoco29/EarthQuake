@@ -13,6 +13,7 @@ function App() {
   const [niveauOuvert, setNiveauOuvert] = useState(null) // null = on est sur la carte
   const [scores, setScores] = useState({}) // état du jeu en mémoire : perdu au rechargement de la page
   const [titreVu, setTitreVu] = useState(false)
+  const [affichage, setAffichage] = useState({ regle: true, pointilles: true }) // choisi dans les réglages
   const [tutoVu, setTutoVu] = useState(false) // proposition du tutoriel déjà traitée (en mémoire aussi)
 
   const charger = useCallback(() => {
@@ -66,6 +67,7 @@ function App() {
         key={niveauOuvert}
         id={niveauOuvert}
         materiaux={donnees.materiaux}
+        affichage={affichage}
         suivantId={donnees.niveaux[index + 1]?.id ?? null}
         onRetour={() => setNiveauOuvert(null)}
         onVictoire={enregistrerVictoire}
@@ -78,7 +80,7 @@ function App() {
   return (
     <>
       {ecran()}
-      <Musique surTitre={!titreVu} />
+      <Musique surTitre={!titreVu} affichage={affichage} onAffichage={(cle) => setAffichage((a) => ({ ...a, [cle]: !a[cle] }))} />
     </>
   )
 }

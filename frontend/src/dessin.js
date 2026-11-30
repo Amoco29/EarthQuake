@@ -62,7 +62,7 @@ function dessinerLien(ctx, a, b, couleur, largeur, echelle, etat = { dy: 0, angl
  * `drag` : pièce tenue par le joueur { materiauId, x, y, cible: { departId, arriveeId, ok } | null }
  * `resultat` + `temps` : mode séisme (couleurs de stress, secousse, liens cassés).
  */
-export function dessinerScene(ctx, { niveau, echelle, origine, espace, materiaux, liens, drag, resultat, temps, surlignes = [], etatFelix = 'inquiet', carre = null }) {
+export function dessinerScene(ctx, { niveau, echelle, origine, espace, materiaux, liens, drag, resultat, temps, surlignes = [], etatFelix = 'inquiet', carre = null, affichage = { regle: true, pointilles: true } }) {
   ctx.clearRect(0, 0, espace.largeur, espace.hauteur)
 
   ctx.save()
@@ -72,8 +72,8 @@ export function dessinerScene(ctx, { niveau, echelle, origine, espace, materiaux
   }
 
   dessinerDalle(ctx, niveau, echelle, origine)
-  dessinerEchafaudage(ctx, niveau, echelle, origine)
-  dessinerRegle(ctx, niveau, echelle, origine)
+  if (affichage.pointilles) dessinerEchafaudage(ctx, niveau, echelle, origine)
+  if (affichage.regle) dessinerRegle(ctx, niveau, echelle, origine)
 
   // Liens
   const noeuds = indexerNoeuds(niveau)

@@ -6,7 +6,7 @@ import reglages from './reglages.json'
 const { fichier, volumeEcranTitre, volumeEnJeu, fonduSecondes } = reglages.musique
 
 /** Musique en boucle pendant tout le jeu, plus basse hors de l'écran titre, coupée depuis les réglages. */
-export default function Musique({ surTitre }) {
+export default function Musique({ surTitre, affichage, onAffichage }) {
   const [audio] = useState(() => {
     const a = new Audio(`/sons/${fichier}`)
     a.loop = true
@@ -40,5 +40,6 @@ export default function Musique({ surTitre }) {
     return () => clearInterval(minuterie)
   }, [audio, surTitre])
 
-  return <Reglages enMarche={enMarche} onBasculer={() => (audio.paused ? audio.play().catch(() => {}) : audio.pause())} />
+  const basculer = () => (audio.paused ? audio.play().catch(() => {}) : audio.pause())
+  return <Reglages enMarche={enMarche} onBasculer={basculer} affichage={affichage} onAffichage={onAffichage} />
 }

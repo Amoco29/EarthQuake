@@ -47,6 +47,18 @@ describe('dessinerScene', () => {
     }
   })
 
+  it('masque la règle de hauteur et les pointillés à la demande', () => {
+    const traces = (affichage) => {
+      const { ctx, appels } = faussContexte()
+      dessinerScene(ctx, { ...base, temps: 0, affichage })
+      return appels.stroke
+    }
+    const tout = traces(undefined)
+    expect(traces({ regle: true, pointilles: true })).toBe(tout)
+    expect(traces({ regle: false, pointilles: true })).toBeLessThan(tout)
+    expect(traces({ regle: true, pointilles: false })).toBe(tout - 1)
+  })
+
   it('entoure en pointillés le carré où il manque une diagonale', () => {
     const sans = faussContexte()
     dessinerScene(sans.ctx, { ...base, temps: 0 })
