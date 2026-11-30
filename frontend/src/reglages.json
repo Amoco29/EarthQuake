@@ -3,5 +3,9 @@
     "dureeSecondes": 6,
     "premiereRuptureSecondes": 2,
     "derniereRuptureSecondes": 5
+  },
+  "felix": {
+    "hauteurMetres": 3.5,
+    "hauteurMaxPixels": 260
   }
 }

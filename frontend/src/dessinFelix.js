@@ -1,11 +1,40 @@
-// Félix Fixe Junior : dessiné avec des formes, trois états ('inquiet', 'content', 'decourage').
+// Félix Fixe Junior : une image par état (public/images/felix), avec un dessin en formes si elle manque.
+import reglages from './reglages.json'
 
-const POSITIONS = { ecartMetres: 1.7, hauteurMetres: 2.2, tailleMax: 150 }
+const ETATS = ['inquiet', 'content', 'decourage']
+const images = {}
+let chargement
+
+/** Charge les images une seule fois ; ne rejette jamais, une image absente laisse le dessin de secours. */
+export function chargerImagesFelix() {
+  chargement ??= Promise.all(
+    ETATS.map(
+      (etat) =>
+        new Promise((fini) => {
+          if (typeof Image === 'undefined') {
+            fini()
+            return
+          }
+          const image = new Image()
+          image.onload = () => {
+            images[etat] = image
+            fini()
+          }
+          image.onerror = fini
+          image.src = `/images/felix/${etat}.png`
+        }),
+    ),
+  )
+  return chargement
+}
+
+const ECART_METRES = 1.7 // entre le bord de la zone et le milieu de Félix
 
 /** Où se tient Félix : à droite de la zone, les pieds sur le sol. Renvoie { x, sol, taille } en pixels. */
 export function positionFelix(niveau, echelle, origine, espace) {
-  const taille = Math.min(POSITIONS.tailleMax, POSITIONS.hauteurMetres * echelle)
-  const x = origine.x + (niveau.largeurZone + POSITIONS.ecartMetres) * echelle
+  const { hauteurMetres, hauteurMaxPixels } = reglages.felix // taille réglable dans reglages.json
+  const taille = Math.min(hauteurMaxPixels, hauteurMetres * echelle)
+  const x = origine.x + (niveau.largeurZone + ECART_METRES) * echelle
   return { x: Math.min(x, espace.largeur - taille / 2 - 10), sol: origine.y + niveau.hauteurZone * echelle, taille }
 }
 
@@ -20,13 +49,20 @@ function membre(ctx, x1, y1, x2, y2, epaisseur, couleur) {
 }
 
 /** `temps` (secondes) anime le tremblement pendant le séisme ; 0 hors séisme. */
-export function dessinerFelix(ctx, { x, sol, taille }, etat, temps = 0) {
+export function dessinerFelix(ctx, { x, sol, taille }, etat, temps = 0, image = images[etat]) {
   const u = taille / 10
   const tremble = etat === 'inquiet' && temps > 0 ? Math.sin(temps * 40) * 0.12 * u : 0
   const saut = etat === 'content' ? -Math.abs(Math.sin(temps * 6)) * 0.4 * u : 0
   const affaisse = etat === 'decourage' ? 0.5 * u : 0
   ctx.save()
   ctx.translate(x + tremble, sol + saut)
+  if (image) {
+    const largeur = (taille * image.width) / image.height
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(image, -largeur / 2, -taille, largeur, taille)
+    ctx.restore()
+    return
+  }
   const peau = '#f2c79a'
   const gilet = etat === 'decourage' ? '#c9893f' : '#ff8c1a'
 

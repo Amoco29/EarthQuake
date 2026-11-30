@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { animationTerminee, DUREE_ANIMATION } from './animation.js'
 import { dessinerScene, POLICE } from './dessin.js'
 import { lienAutorise } from './construction.js'
+import { chargerImagesFelix } from './dessinFelix.js'
 import { cibleDePiece, lienSous } from './geometrie.js'
 
 /**
@@ -32,9 +33,9 @@ export default function NiveauCanvas({ niveau, echelle, origine, espace, materia
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0) // on dessine en pixels CSS, quelle que soit la densité de l'écran
     const scene = { niveau, echelle, origine, espace, materiaux, liens, drag, resultat, surlignes, etatFelix }
 
-    // La police doit être chargée avant de dessiner du texte dans le canvas.
+    // La police (texte du canvas) et les images de Félix doivent être chargées avant de dessiner.
     const police = document.fonts ? document.fonts.load(POLICE) : Promise.resolve()
-    police.catch(() => {}).then(() => {
+    Promise.all([police.catch(() => {}), chargerImagesFelix()]).then(() => {
       if (annule) return
       if (!resultat) {
         debuts.current = { secousse: null, clignote: null }
