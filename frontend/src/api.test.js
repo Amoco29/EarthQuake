@@ -1,10 +1,17 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { chargerMateriaux, chargerNiveau, chargerNiveaux, ErreurApi, simulerNiveau } from './api.js'
 
 const reponse = (status, corps, json = true) => ({
   ok: status >= 200 && status < 300,
   status,
   json: json ? () => Promise.resolve(corps) : () => Promise.reject(new SyntaxError('pas du JSON')),
+})
+
+// Le détail technique des erreurs part dans la console : on la capte pour le vérifier et garder les tests lisibles.
+let journal
+beforeEach(() => {
+  journal = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  return () => journal.mockRestore()
 })
 
 describe('chargerNiveau', () => {
@@ -38,7 +45,8 @@ describe('chargerNiveau', () => {
     expect(erreur).toBeInstanceOf(ErreurApi)
     expect(erreur.status).toBe(403)
     expect(erreur.codeErreur).toBeNull()
-    expect(erreur.message).toContain('403')
+    expect(erreur.message).toBe('Le serveur du jeu n\'a pas pu répondre. Réessaie.')
+    expect(journal).toHaveBeenCalledWith(expect.stringContaining('HTTP 403'))
   })
 
   it('signale un backend injoignable', async () => {
@@ -48,7 +56,15 @@ describe('chargerNiveau', () => {
 
     expect(erreur).toBeInstanceOf(ErreurApi)
     expect(erreur.status).toBeNull()
-    expect(erreur.message).toContain('injoignable')
+    expect(erreur.message).toBe('Impossible de joindre le serveur du jeu. Réessaie.')
+  })
+
+  it('écrit le code et le statut dans la console, pas dans le message', async () => {
+    const fetchSimule = vi.fn().mockResolvedValue(reponse(404, { codeErreur: 'NIV-001', message: 'Niveau 99 introuvable' }))
+
+    await chargerNiveau(99, fetchSimule).catch(() => {})
+
+    expect(journal).toHaveBeenCalledWith(expect.stringContaining('[NIV-001] HTTP 404'))
   })
 
   it('encode l\'identifiant saisi', async () => {

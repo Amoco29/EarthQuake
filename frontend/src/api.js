@@ -17,9 +17,8 @@ async function appeler(chemin, options, fetchImpl) {
     const url = `${URL_API}${chemin}`
     reponse = await (options ? fetchImpl(url, options) : fetchImpl(url))
   } catch {
-    throw new ErreurApi({
-      message: `Backend injoignable sur ${URL_API} (lancé ? CORS refusé ?)`,
-    })
+    console.warn(`Backend injoignable sur ${URL_API} (lancé ? CORS refusé ?)`)
+    throw new ErreurApi({ message: 'Impossible de joindre le serveur du jeu. Réessaie.' })
   }
 
   if (reponse.ok) {
@@ -33,11 +32,13 @@ async function appeler(chemin, options, fetchImpl) {
   } catch {
     // corps non JSON
   }
+  // Code et statut servent au développeur, pas au joueur : console seulement.
+  console.warn(`Erreur API ${corps?.codeErreur ? `[${corps.codeErreur}] ` : ''}HTTP ${reponse.status} sur ${chemin}`)
   throw new ErreurApi({
     status: reponse.status,
     codeErreur: corps?.codeErreur ?? null,
     contexte: corps?.contexte ?? null,
-    message: corps?.message ?? `Réponse inattendue du backend (HTTP ${reponse.status})`,
+    message: corps?.message ?? "Le serveur du jeu n'a pas pu répondre. Réessaie.",
   })
 }
 
