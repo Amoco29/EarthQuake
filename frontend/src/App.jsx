@@ -5,6 +5,7 @@ import EcranCarte from './EcranCarte.jsx'
 import EcranNiveau from './EcranNiveau.jsx'
 import { estTutoriel } from './progression.js'
 import MessageErreur from './MessageErreur.jsx'
+import Musique from './Musique.jsx'
 
 function App() {
   const [donnees, setDonnees] = useState(null) // { niveaux, materiaux }
@@ -33,42 +34,52 @@ function App() {
     [donnees],
   )
 
-  if (erreur) {
-    return (
-      <main>
-        <h1>EarthQuake Faker</h1>
-        <MessageErreur erreur={erreur} />
-        <button onClick={charger}>Réessayer</button>
-      </main>
-    )
-  }
-  if (!donnees) return <main>Chargement…</main>
+  function ecran() {
+    if (erreur) {
+      return (
+        <main>
+          <h1>EarthQuake Faker</h1>
+          <MessageErreur erreur={erreur} />
+          <button onClick={charger}>Réessayer</button>
+        </main>
+      )
+    }
+    if (!donnees) return <main>Chargement…</main>
 
-  if (!titreVu) return <EcranTitre onJouer={() => setTitreVu(true)} />
+    if (!titreVu) return <EcranTitre onJouer={() => setTitreVu(true)} />
 
-  if (niveauOuvert === null) {
+    if (niveauOuvert === null) {
+      return (
+        <EcranCarte
+          niveaux={donnees.niveaux}
+          scores={scores}
+          tutoVu={tutoVu}
+          onTutoVu={() => setTutoVu(true)}
+          onChoisir={setNiveauOuvert}
+        />
+      )
+    }
+
+    const index = donnees.niveaux.findIndex((n) => n.id === niveauOuvert)
     return (
-      <EcranCarte
-        niveaux={donnees.niveaux}
-        scores={scores}
-        tutoVu={tutoVu}
-        onTutoVu={() => setTutoVu(true)}
-        onChoisir={setNiveauOuvert}
+      <EcranNiveau
+        key={niveauOuvert}
+        id={niveauOuvert}
+        materiaux={donnees.materiaux}
+        suivantId={donnees.niveaux[index + 1]?.id ?? null}
+        onRetour={() => setNiveauOuvert(null)}
+        onVictoire={enregistrerVictoire}
+        onChoisirNiveau={setNiveauOuvert}
       />
     )
   }
 
-  const index = donnees.niveaux.findIndex((n) => n.id === niveauOuvert)
+  // La musique reste montée d'un écran à l'autre : elle ne repart pas de zéro.
   return (
-    <EcranNiveau
-      key={niveauOuvert}
-      id={niveauOuvert}
-      materiaux={donnees.materiaux}
-      suivantId={donnees.niveaux[index + 1]?.id ?? null}
-      onRetour={() => setNiveauOuvert(null)}
-      onVictoire={enregistrerVictoire}
-      onChoisirNiveau={setNiveauOuvert}
-    />
+    <>
+      {ecran()}
+      <Musique surTitre={!titreVu} />
+    </>
   )
 }
 

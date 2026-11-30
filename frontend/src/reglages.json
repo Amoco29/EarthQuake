@@ -7,5 +7,11 @@
   "felix": {
     "hauteurMetres": 3.5,
     "hauteurMaxPixels": 260
+  },
+  "musique": {
+    "fichier": "musique.wav",
+    "volumeEcranTitre": 0.6,
+    "volumeEnJeu": 0.25,
+    "fonduSecondes": 1.5
   }
 }

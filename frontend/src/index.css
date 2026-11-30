@@ -114,3 +114,6 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .bulle-felix { position: absolute; z-index: 2; }
 .bulle-felix p { margin: 4px 0; }
 .bulle-felix::after { content: ''; position: absolute; left: var(--queue); bottom: -14px; width: 0; height: 0; border: 9px solid transparent; border-top: 12px solid #2b2b2b; transform: translateX(-50%); }
+
+/* Musique : bouton toujours accessible, en haut au centre (entre le titre et le budget) */
+.bouton-musique { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; }
