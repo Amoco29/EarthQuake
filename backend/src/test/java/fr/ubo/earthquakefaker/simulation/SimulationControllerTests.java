@@ -103,7 +103,7 @@ class SimulationControllerTests {
 
 	@Test
 	void unBudgetDepasseDonneBud001() throws Exception {
-		// niveau 2 (budget 500) : 30 m de béton à 25 le mètre = 750
+		// niveau 2 (budget 650) : 30 m de béton à 25 le mètre = 750
 		mvc.perform(simuler("2", """
 				{"liens":[{"noeudDepartId":101,"noeudArriveeId":104,"materiauId":"BETON"},
 				          {"noeudDepartId":104,"noeudArriveeId":107,"materiauId":"BETON"},

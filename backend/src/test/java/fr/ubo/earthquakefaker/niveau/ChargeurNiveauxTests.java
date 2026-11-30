@@ -40,7 +40,7 @@ class ChargeurNiveauxTests {
 
 		assertThat(prairie.getNom()).isEqualTo("La prairie");
 		assertThat(prairie.getThemeDecor()).isEqualTo("prairie");
-		assertThat(prairie.getBudgetMax()).isEqualTo(350);
+		assertThat(prairie.getBudgetMax()).isEqualTo(420);
 		assertThat(prairie.getHauteurMinRequise()).isEqualTo(5);
 		assertThat(prairie.getMateriauxAutorises()).containsExactly("BOIS");
 	}

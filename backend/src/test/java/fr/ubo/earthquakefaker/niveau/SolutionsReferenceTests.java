@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -133,5 +134,49 @@ class SolutionsReferenceTests {
 			assertThat(resultat.estValide()).as("niveau %d", solution.niveauId()).isFalse();
 			assertThat(resultat.messageBilan()).contains("effondrée");
 		}
+	}
+
+	@Test
+	void auxPremiersNiveauxUneStructureSurToutelaLargeurTientDansLeBudget() {
+		// La construction « naturelle » : 3 colonnes de bois et une diagonale par carré.
+		for (long id = 1; id <= 3; id++) {
+			Niveau niveau = niveaux.findById(id).orElseThrow();
+			Map<String, Long> ids = niveau.getNoeuds().stream()
+					.collect(Collectors.toMap(n -> n.getPosX() + ";" + n.getPosY(), Noeud::getId));
+			List<LienJson> liens = new ArrayList<>();
+			for (double haut = 2.5; haut < niveau.getHauteurMinRequise() + 2.5; haut += 2.5) {
+				double bas = haut - 2.5;
+				for (double x = 0; x <= 5; x += 2.5) {
+					liens.add(bois(ids, x, bas, x, haut));
+				}
+				for (double x = 0; x < 5; x += 2.5) {
+					liens.add(bois(ids, x, haut, x + 2.5, haut));
+					liens.add(bois(ids, x, bas, x + 2.5, haut));
+				}
+			}
+
+			assertThat(simulation.simuler(id, structure(liens)).estValide()).as("niveau %d", id).isTrue();
+		}
+	}
+
+	@Test
+	void auNiveau4TroisAmortisseursTiennentDansLeBudget() throws IOException {
+		SolutionJson reference = solutions().stream().filter(s -> s.niveauId() == 4).findFirst().orElseThrow();
+		Map<Long, Noeud> noeuds = niveaux.findById(4L).orElseThrow().getNoeuds().stream()
+				.collect(Collectors.toMap(Noeud::getId, n -> n));
+		// Les trois montants du bas de la colonne de gauche deviennent des amortisseurs.
+		List<LienJson> liens = reference.liens().stream().map(l -> {
+			Noeud a = noeuds.get(l.noeudDepartId());
+			Noeud b = noeuds.get(l.noeudArriveeId());
+			boolean montantGauche = a.getPosX() == 0 && b.getPosX() == 0 && Math.max(a.getPosY(), b.getPosY()) <= 7.5;
+			return montantGauche ? new LienJson(l.noeudDepartId(), l.noeudArriveeId(), "AMORTISSEUR") : l;
+		}).toList();
+
+		assertThat(liens).filteredOn(l -> l.materiauId().equals("AMORTISSEUR")).hasSize(3);
+		assertThat(simulation.simuler(4L, structure(liens)).estValide()).isTrue();
+	}
+
+	private static LienJson bois(Map<String, Long> ids, double x1, double y1, double x2, double y2) {
+		return new LienJson(ids.get(x1 + ";" + y1), ids.get(x2 + ";" + y2), "BOIS");
 	}
 }

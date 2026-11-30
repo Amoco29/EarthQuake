@@ -20,6 +20,7 @@ Specs initiales : `docs/IHM.md` (à lire avant toute tâche de conception). En c
 - Les niveaux et leurs nœuds sont chargés depuis `backend/src/main/resources/niveaux.json` au démarrage et persistés dans H2.
 - Chaque niveau doit avoir au moins une solution gagnante (voir Tests).
 - 8 niveaux : le tutoriel (id et numéro 0) et les niveaux 1 à 7. Le tutoriel et le niveau 1 sont ouverts dès le départ, chaque autre niveau s'ouvre quand le précédent est réussi (`progression.js`). Progression et scores restent en mémoire ; le tutoriel n'a pas de score.
+- Équilibrage (validé par Ilann) : aux niveaux 1 à 3 une structure sur toute la largeur en bois tient dans le budget (420, 650, 850) ; au niveau 4 (budget 820, amortisseur à 30 le mètre) trois amortisseurs rentrent. Deux tests de `SolutionsReferenceTests` le vérifient.
 - Les nœuds sont sur une grille de 2,5 m (X ∈ {0 ; 2,5 ; 5}, pas vertical 2,5 m). Un lien ne relie que des nœuds voisins : longueur ≤ pas × √2 ≈ 3,54 m (`STR-005`), sans passer sur un autre nœud (`STR-006`).
 - Chaque matériau a une longueur maximale par lien (`longueurMax` dans `materiaux.json` : bois et acier 3,54 m, béton et amortisseur 2,5 m, donc pas de diagonale en béton) : `MAT-003`.
 - Une structure instable (un carré sans diagonale se déforme) s'effondre ; seule la partie instable tombe, le reste garde ses vrais taux de stress. La hauteur compte avec les seuls liens intacts reliés au sol.

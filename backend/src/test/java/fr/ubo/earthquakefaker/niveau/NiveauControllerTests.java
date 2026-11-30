@@ -29,7 +29,7 @@ class NiveauControllerTests {
 				.andExpect(jsonPath("$.numero").value(1))
 				.andExpect(jsonPath("$.nom").value("La prairie"))
 				.andExpect(jsonPath("$.themeDecor").value("prairie"))
-				.andExpect(jsonPath("$.budgetMax").value(350.0))
+				.andExpect(jsonPath("$.budgetMax").value(420.0))
 				.andExpect(jsonPath("$.hauteurMinRequise").value(5.0))
 				.andExpect(jsonPath("$.largeurZone").value(5.0))
 				.andExpect(jsonPath("$.hauteurZone").value(10.0))

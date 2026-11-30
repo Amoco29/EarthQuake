@@ -36,7 +36,7 @@
     "id": "AMORTISSEUR",
     "nom": "Amortisseur",
     "couleurHex": "#E8A33D",
-    "coutUnitaire": 60,
+    "coutUnitaire": 30,
     "masseLineique": 15,
     "resistanceTractionMax": 6.25,
     "resistanceCompressionMax": 6.25,
