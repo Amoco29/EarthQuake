@@ -1,0 +1,7 @@
+{
+  "seisme": {
+    "dureeSecondes": 6,
+    "premiereRuptureSecondes": 2,
+    "derniereRuptureSecondes": 5
+  }
+}

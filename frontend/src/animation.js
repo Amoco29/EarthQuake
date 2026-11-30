@@ -1,10 +1,15 @@
 // Animation du séisme : fonctions pures du temps t (secondes depuis le début), faciles à tester.
 
-export const DUREE_ANIMATION = 8
-/** Le backend donne tempsRupture sur 10 s de séisme ; on le ramène à la durée de l'animation. */
-export const ECHELLE_TEMPS = 0.8
-/** Le stress monte progressivement pendant ce temps au début de la secousse. */
-export const MONTEE = 2
+import reglages from './reglages.json'
+
+// Durées réglables dans reglages.json.
+const { dureeSecondes, premiereRuptureSecondes, derniereRuptureSecondes } = reglages.seisme
+
+export const DUREE_ANIMATION = dureeSecondes
+/** Le stress monte progressivement jusqu'à la première rupture possible : rien ne casse avant d'être rouge. */
+export const MONTEE = premiereRuptureSecondes
+/** Durée du séisme côté backend (CalculateurStress.DUREE_SEISME). */
+const DUREE_BACKEND = 10
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
 
@@ -18,6 +23,11 @@ export function tauxAffiche(detail, t) {
   return detail.tauxStress * clamp(t / MONTEE, 0, 1)
 }
 
+/** Instant de la rupture dans l'animation : les 0 à 10 s du backend, placées dans la fenêtre des ruptures (même ordre). */
+export function instantRupture(tempsRupture) {
+  return premiereRuptureSecondes + clamp(tempsRupture / DUREE_BACKEND, 0, 1) * (derniereRuptureSecondes - premiereRuptureSecondes)
+}
+
 /** Durée de la chute d'un lien cassé, puis de son fondu (secondes). */
 export const CHUTE = 0.5
 export const FONDU = 0.4
@@ -29,7 +39,7 @@ export const FONDU = 0.4
 export function etatRupture(detail, t) {
   const intact = { casse: false, dy: 0, angle: 0, alpha: 1 }
   if (detail.tempsRupture == null) return intact
-  const ecoule = t - detail.tempsRupture * ECHELLE_TEMPS
+  const ecoule = t - instantRupture(detail.tempsRupture)
   if (ecoule < 0) return intact
   const avancement = clamp(ecoule / (CHUTE + FONDU), 0, 1)
   return {

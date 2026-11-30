@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { animationTerminee, CHUTE, couleurStress, DUREE_ANIMATION, ECHELLE_TEMPS, etatRupture, FONDU, MONTEE, secousse, tauxAffiche } from './animation.js'
+import { animationTerminee, CHUTE, couleurStress, DUREE_ANIMATION, etatRupture, FONDU, instantRupture, MONTEE, secousse, tauxAffiche } from './animation.js'
+import reglages from './reglages.json'
 
 describe('couleurStress', () => {
   it('va du vert au rouge', () => {
@@ -23,9 +24,32 @@ describe('tauxAffiche', () => {
   })
 })
 
+describe('instantRupture', () => {
+  const { premiereRuptureSecondes: debut, derniereRuptureSecondes: fin } = reglages.seisme
+
+  it('place les ruptures du backend (0 à 10 s) dans la fenêtre réglée', () => {
+    expect(instantRupture(0)).toBe(debut)
+    expect(instantRupture(5)).toBeCloseTo((debut + fin) / 2)
+    expect(instantRupture(10)).toBe(fin)
+  })
+
+  it('ne casse rien avant la fin de la montée au rouge, même un effondrement', () => {
+    expect(instantRupture(10 / 99)).toBeGreaterThanOrEqual(MONTEE)
+  })
+})
+
+describe('reglages.json', () => {
+  it('garde des durées cohérentes : montée, ruptures, puis chute terminée avant la fin', () => {
+    const { dureeSecondes, premiereRuptureSecondes, derniereRuptureSecondes } = reglages.seisme
+    expect(premiereRuptureSecondes).toBeGreaterThan(0)
+    expect(derniereRuptureSecondes).toBeGreaterThanOrEqual(premiereRuptureSecondes)
+    expect(derniereRuptureSecondes + CHUTE + FONDU).toBeLessThanOrEqual(dureeSecondes)
+  })
+})
+
 describe('etatRupture', () => {
   const lien = { tauxStress: 2, tempsRupture: 5 }
-  const tCasse = 5 * ECHELLE_TEMPS
+  const tCasse = instantRupture(5)
 
   it('laisse intact un lien sans temps de rupture', () => {
     expect(etatRupture({ tauxStress: 0.5, tempsRupture: null }, 100)).toEqual({ casse: false, dy: 0, angle: 0, alpha: 1 })

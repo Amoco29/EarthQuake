@@ -1,4 +1,4 @@
-import { couleurStress, DUREE_ANIMATION, ECHELLE_TEMPS, etatRupture, secousse, tauxAffiche } from './animation.js'
+import { couleurStress, DUREE_ANIMATION, etatRupture, instantRupture, secousse, tauxAffiche } from './animation.js'
 import { cleLien, indexerNoeuds, noeudsCompatibles } from './construction.js'
 import { texturer } from './dessinMateriaux.js'
 import { dessinerFelix, positionFelix } from './dessinFelix.js'
@@ -115,7 +115,7 @@ export function dessinerScene(ctx, { niveau, echelle, origine, espace, materiaux
       .map((d) => {
         const p = pixels(noeuds[d.noeudDepartId], niveau, echelle, origine)
         const q = pixels(noeuds[d.noeudArriveeId], niveau, echelle, origine)
-        return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, temps: d.tempsRupture * ECHELLE_TEMPS }
+        return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, temps: instantRupture(d.tempsRupture) }
       })
     dessinerPoussiere(ctx, { temps, duree: DUREE_ANIMATION, echelle, sol: { ...sol, largeur: (niveau.largeurZone + 1.2) * echelle }, ruptures })
   }
