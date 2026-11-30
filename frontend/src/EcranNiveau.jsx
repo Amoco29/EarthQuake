@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { chargerNiveau, simulerNiveau } from './api.js'
-import { conseilBudget, EXPLICATION_SOLIDITE, etoiles, lignesResultat, premiersLiensCasses } from './bilan.js'
+import { carresSansDiagonale, CONSEIL_DIAGONALE, conseilBudget, diagonaleManquante, EXPLICATION_SOLIDITE, etoiles, lignesResultat, premiersLiensCasses } from './bilan.js'
 import { ajouterLien, coutTotal, hauteurAtteinte, supprimerLien } from './construction.js'
 import MessageErreur from './MessageErreur.jsx'
 import { positionFelix } from './dessinFelix.js'
@@ -28,6 +28,7 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
   const [avertissement, setAvertissement] = useState(null) // ex : lien refusé car trop long
   const [zone, setZone] = useState(null) // élément qui contient le canvas : sa taille donne l'échelle
   const espace = useTaille(zone)
+  const [carreSignale, setCarreSignale] = useState(null) // carré sans diagonale repéré au dernier échec
   const [tuto, setTuto] = useState(etatInitial)
   const evenement = useCallback((nom) => setTuto((t) => avancer(t, nom)), [])
 
@@ -79,7 +80,9 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
     evenement('simulationLancee')
     try {
       setAnimationFinie(false)
-      setResultat(await simulerNiveau(id, liens))
+      const reponse = await simulerNiveau(id, liens)
+      setCarreSignale(reponse.estValide ? null : (carresSansDiagonale(niveau, liens)[0] ?? null))
+      setResultat(reponse)
     } catch (e) {
       setErreurSimulation(e)
     } finally {
@@ -116,6 +119,7 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
     setTuto(etatInitial)
     setLiens([])
     setPasse([])
+    setCarreSignale(null)
     recommencer()
   }
 
@@ -138,6 +142,8 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
   const budgetDepasse = cout > niveau.budgetMax
   const hauteurOk = hauteur >= niveau.hauteurMinRequise
   const etapeTuto = estTutoriel(niveau) && !estTermine(tuto) ? etapesTuto[tuto.index] : null
+  // Montré après la secousse, puis gardé après « Réessayer » jusqu'à ce que la diagonale soit posée.
+  const carre = carreSignale && (!resultat || animationFinie) && diagonaleManquante(carreSignale, liens) ? carreSignale : null
 
   return (
     <main className="jeu" data-tuto-actif={etapeTuto?.cible} ref={setZone}>
@@ -156,6 +162,7 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
             termine={animationFinie}
             surlignes={surlignes}
             etatFelix={etatFelix}
+            carre={carre}
             onLien={(a, b, materiauId) => {
               setAvertissement(null)
               evenement('lienPose')
@@ -190,6 +197,8 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
               onSuivant={() => evenement('suivant')}
               onPasser={() => setTuto({ index: etapesTuto.length, compte: 0 })}
             />
+          ) : carre ? (
+            <p>Pour que ta structure tienne, {CONSEIL_DIAGONALE}</p>
           ) : liens.length === 0 ? (
             <p>Glisse une pièce de l&apos;étagère sur deux nœuds voisins. Clique sur un lien pour l&apos;enlever.</p>
           ) : null}
@@ -256,7 +265,13 @@ export default function EcranNiveau({ id, materiaux, suivantId, onRetour, onVict
             <button onClick={annuler} disabled={passe.length === 0} title="Ctrl+Z">
               Annuler
             </button>
-            <button onClick={() => modifierLiens(() => [])} disabled={liens.length === 0}>
+            <button
+              onClick={() => {
+                setCarreSignale(null)
+                modifierLiens(() => [])
+              }}
+              disabled={liens.length === 0}
+            >
               Tout effacer
             </button>
           </div>

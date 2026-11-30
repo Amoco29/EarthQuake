@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carresSansDiagonale, conseilBudget, conseilsEchec, etoiles, lignesResultat, lienLePlusCharge, libelleLien, phraseDuPremierLienCasse, phraseMargeDeSecurite, premiersLiensCasses } from './bilan.js'
+import { carresSansDiagonale, conseilBudget, conseilsEchec, diagonaleManquante, etoiles, lignesResultat, lienLePlusCharge, phraseDuPremierLienCasse, phraseMargeDeSecurite, premiersLiensCasses } from './bilan.js'
 
 const detail = (a, b, tauxStress, tempsRupture = null) => ({
   noeudDepartId: a,
@@ -30,23 +30,28 @@ describe('premiersLiensCasses', () => {
 })
 
 describe('phrases', () => {
-  it('nomme le premier lien cassé avec son matériau et son taux', () => {
+  it('désigne le premier lien cassé par le cercle rouge, son matériau et son taux, sans numéro', () => {
     const phrase = phraseDuPremierLienCasse([detail(4, 9, 1.18, 8.4)], liens, materiaux)
-    expect(phrase).toBe('Premier lien cassé : 4–9 (Bois), chargé à 118 % de sa résistance.')
+    expect(phrase).toBe('Le lien entouré en rouge (Bois) a cassé en premier, chargé à 118 % de sa résistance.')
   })
 
   it('parle de zone fragile en cas d\'effondrement', () => {
     const phrase = phraseDuPremierLienCasse([detail(4, 9, 99, 0.1), detail(1, 4, 99, 0.1)], liens, materiaux)
     expect(phrase).toContain('Zone fragile')
-    expect(phrase).toContain('2 lien(s)')
+    expect(phrase).toContain('les 2 liens entourés en rouge se sont effondrés')
+  })
+
+  it('donne le nombre de liens qui cèdent ensemble', () => {
+    const phrase = phraseDuPremierLienCasse([detail(4, 9, 1.5, 3), detail(1, 4, 1.5, 3)], liens, materiaux)
+    expect(phrase).toBe('Zone fragile : les 2 liens entourés en rouge ont cédé en même temps.')
   })
 
   it('ne dit rien quand rien n\'a cassé', () => {
     expect(phraseDuPremierLienCasse([detail(4, 9, 0.4)], liens, materiaux)).toBeNull()
   })
 
-  it('libelle un lien sans matériau connu', () => {
-    expect(libelleLien(detail(7, 8, 0.1), liens, materiaux)).toBe('7–8')
+  it('se passe du matériau s\'il est inconnu', () => {
+    expect(phraseDuPremierLienCasse([detail(7, 8, 1.2, 3)], liens, materiaux)).toMatch(/^Le lien entouré en rouge a cassé/)
   })
 })
 
@@ -89,7 +94,14 @@ describe('conseils d\'échec', () => {
   it('conseille une diagonale pour un carré qui s\'effondre', () => {
     const details = carre.map((l) => detail(l.noeudDepartId, l.noeudArriveeId, 99, 0.1))
     const [premier] = conseilsEchec({ niveau, liens: carre, details })
-    expect(premier).toMatch(/diagonale dans le carré des nœuds 1, 2, 3, 4/)
+    expect(premier).toBe('Un carré sans diagonale se déforme : ajoute une diagonale dans le carré en pointillés.')
+  })
+
+  it('sait si la diagonale d\'un carré signalé manque encore', () => {
+    expect(diagonaleManquante([1, 2, 3, 4], carre)).toBe(true)
+    expect(diagonaleManquante([1, 2, 3, 4], [])).toBe(true)
+    expect(diagonaleManquante([1, 2, 3, 4], [...carre, lien(1, 4)])).toBe(false)
+    expect(diagonaleManquante([1, 2, 3, 4], [lien(3, 2)])).toBe(false)
   })
 
   it('conseille un lien en plus quand un lien casse sans carré ouvert', () => {
@@ -137,7 +149,7 @@ describe('lignesResultat', () => {
   it('désigne le lien cassé puis donne un conseil en cas d\'échec', () => {
     const resultat = { estValide: false, detailsLiens: [detail(1, 3, 1.4, 3)], messageBilan: 'raté' }
     const lignes = lignesResultat({ resultat, niveau, liens: lienBois, materiaux, suivantExiste: true })
-    expect(lignes[0]).toMatch(/1–3/)
+    expect(lignes[0]).toMatch(/entouré en rouge/)
     expect(lignes[1]).toMatch(/lâché/)
   })
 

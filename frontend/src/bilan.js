@@ -19,26 +19,25 @@ export function lienLePlusCharge(details) {
   return details.reduce((pire, d) => (pire === null || d.tauxStress > pire.tauxStress ? d : pire), null)
 }
 
-export function libelleLien(detail, liens, materiaux) {
-  const lien = liens.find((l) => cleLien(l.noeudDepartId, l.noeudArriveeId) === cleLien(detail.noeudDepartId, detail.noeudArriveeId))
-  const nom = lien ? materiaux[lien.materiauId]?.nom : null
-  return `${detail.noeudDepartId}–${detail.noeudArriveeId}${nom ? ` (${nom})` : ''}`
-}
-
 const pourcent = (taux) => `${Math.round(taux * 100)} %`
 
 /** Phrase qui désigne le lien (ou la zone) qui a lâché en premier, ou null si rien n'a cassé. */
 export function phraseDuPremierLienCasse(details, liens, materiaux) {
   const premiers = premiersLiensCasses(details)
   if (premiers.length === 0) return null
+  // Les liens ne sont pas nommés : le canvas les entoure en rouge (les numéros des nœuds ne sont affichés nulle part).
+  const plusieurs = premiers.length > 1
   if (premiers.some((d) => d.tauxStress >= TAUX_EFFONDREMENT)) {
-    return `Zone fragile : ${premiers.length} lien(s) se sont effondrés en premier, la structure est trop souple à cet endroit.`
+    const sujet = plusieurs ? `les ${premiers.length} liens entourés en rouge se sont effondrés` : "le lien entouré en rouge s'est effondré"
+    return `Zone fragile : ${sujet} en premier, la structure est trop souple à cet endroit.`
   }
-  if (premiers.length > 1) {
-    return `Zone fragile : ${premiers.length} liens ont cédé en même temps (${premiers.map((d) => libelleLien(d, liens, materiaux)).join(', ')}).`
+  if (plusieurs) {
+    return `Zone fragile : les ${premiers.length} liens entourés en rouge ont cédé en même temps.`
   }
   const [d] = premiers
-  return `Premier lien cassé : ${libelleLien(d, liens, materiaux)}, chargé à ${pourcent(d.tauxStress)} de sa résistance.`
+  const lien = liens.find((l) => cleLien(l.noeudDepartId, l.noeudArriveeId) === cleLien(d.noeudDepartId, d.noeudArriveeId))
+  const nom = materiaux[lien?.materiauId]?.nom
+  return `Le lien entouré en rouge${nom ? ` (${nom})` : ''} a cassé en premier, chargé à ${pourcent(d.tauxStress)} de sa résistance.`
 }
 
 /** Marge de sécurité : la charge du lien le plus sollicité, en % de sa résistance (null si effondrement). */
@@ -63,13 +62,21 @@ export function carresSansDiagonale(niveau, liens) {
   })
 }
 
+export const CONSEIL_DIAGONALE = 'ajoute une diagonale dans le carré en pointillés.'
+
+/** Vrai tant qu'aucune des deux diagonales du carré [bas gauche, bas droit, haut gauche, haut droit] n'est posée. */
+export function diagonaleManquante([bg, bd, hg, hd], liens) {
+  const poses = new Set(liens.map((l) => cleLien(l.noeudDepartId, l.noeudArriveeId)))
+  return !poses.has(cleLien(bg, hd)) && !poses.has(cleLien(bd, hg))
+}
+
 /** Conseils après un niveau raté, pour tous les niveaux (liste vide si rien de précis à dire). */
 export function conseilsEchec({ niveau, liens, details }) {
   const conseils = []
   const casses = details.filter((d) => d.estCasse)
   const carres = carresSansDiagonale(niveau, liens)
   if (carres.length > 0) {
-    conseils.push(`Un carré sans diagonale se déforme : ajoute une diagonale dans le carré des nœuds ${carres[0].join(', ')}.`)
+    conseils.push(`Un carré sans diagonale se déforme : ${CONSEIL_DIAGONALE}`)
   }
   if (casses.length > 0 && carres.length === 0) {
     const plusSolide = niveau.materiauxAutorises.length > 1

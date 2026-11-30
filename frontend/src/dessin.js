@@ -62,7 +62,7 @@ function dessinerLien(ctx, a, b, couleur, largeur, echelle, etat = { dy: 0, angl
  * `drag` : pièce tenue par le joueur { materiauId, x, y, cible: { departId, arriveeId, ok } | null }
  * `resultat` + `temps` : mode séisme (couleurs de stress, secousse, liens cassés).
  */
-export function dessinerScene(ctx, { niveau, echelle, origine, espace, materiaux, liens, drag, resultat, temps, surlignes = [], etatFelix = 'inquiet' }) {
+export function dessinerScene(ctx, { niveau, echelle, origine, espace, materiaux, liens, drag, resultat, temps, surlignes = [], etatFelix = 'inquiet', carre = null }) {
   ctx.clearRect(0, 0, espace.largeur, espace.hauteur)
 
   ctx.save()
@@ -95,6 +95,8 @@ export function dessinerScene(ctx, { niveau, echelle, origine, espace, materiaux
     const { x, y } = pixels(noeud, niveau, echelle, origine)
     dessinerNoeud(ctx, x, y, rayonNoeud(echelle), noeud.estAncrageSol)
   }
+
+  if (carre) dessinerCarreSignale(ctx, carre.map((id) => pixels(noeuds[id], niveau, echelle, origine)))
 
   // Pièce en main : un anneau vert sur les nœuds où elle peut se poser
   if (drag) {
@@ -152,6 +154,22 @@ function dessinerPiece(ctx, drag, noeuds, materiaux, niveau, echelle, origine) {
 }
 
 /** Point de rupture : un cercle rouge qui pulse autour du milieu de chaque lien cassé en premier. */
+/** Carré à qui il manque une diagonale : contour et diagonale à poser en pointillés orange, lisérés de blanc. */
+function dessinerCarreSignale(ctx, [bg, bd, hg, hd]) {
+  ctx.save()
+  ctx.setLineDash([10, 7])
+  ctx.beginPath()
+  ctx.moveTo(bg.x, bg.y)
+  for (const p of [bd, hd, hg, bg, hd]) ctx.lineTo(p.x, p.y)
+  ctx.strokeStyle = '#fff'
+  ctx.lineWidth = 7
+  ctx.stroke()
+  ctx.strokeStyle = '#e65100'
+  ctx.lineWidth = 4
+  ctx.stroke()
+  ctx.restore()
+}
+
 function dessinerPointRupture(ctx, surlignes, noeuds, niveau, echelle, origine, temps) {
   ctx.save()
   const pulse = 0.5 + 0.5 * Math.sin(temps * Math.PI * 4)

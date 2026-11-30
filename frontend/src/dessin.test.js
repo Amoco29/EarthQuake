@@ -47,6 +47,15 @@ describe('dessinerScene', () => {
     }
   })
 
+  it('entoure en pointillés le carré où il manque une diagonale', () => {
+    const sans = faussContexte()
+    dessinerScene(sans.ctx, { ...base, temps: 0 })
+    const avec = faussContexte()
+    const carre = niveau.noeuds.map((n) => n.id).concat(3)
+    dessinerScene(avec.ctx, { ...base, temps: 0, carre })
+    expect(avec.appels.stroke).toBeGreaterThan(sans.appels.stroke)
+  })
+
   it('dessine le séisme, un lien cassé en deux et la poussière à chaque instant', () => {
     const resultat = {
       detailsLiens: [
